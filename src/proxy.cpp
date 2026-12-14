@@ -25,6 +25,8 @@
 #include <wchar.h>
 #include <math.h>
 #include "hotkey_text.h"
+#define OSD_CLASS_NAME L"dlssnr_centre_osd"
+#include "osd.h"
 
 // ---------------------------------------------------------------------------
 // Minimal NGX declarations. NVSDK_NGX_Parameter must keep the exact
@@ -120,6 +122,7 @@ struct Config
     int logEvaluates;
     double statsSeconds;
     int gpuTiming;
+    double osdSeconds;      // on-screen mode text after a shortcut switch; 0 = none
     wchar_t realDll[MAX_PATH];
 };
 static Config g_cfg;
@@ -292,6 +295,11 @@ static void LoadConfig()
     c.logEvaluates = (int)IniLong(L"LogEvaluates", 60);
     c.statsSeconds = IniDouble(L"StatsSeconds", 5.0);
     c.gpuTiming = (int)IniLong(L"GpuTiming", 1);
+    c.osdSeconds = IniDouble(L"OsdSeconds", 2.0);
+    if (c.osdSeconds < 0.0)
+        c.osdSeconds = 0.0;
+    if (c.osdSeconds > 30.0)
+        c.osdSeconds = 30.0;
     IniStr(L"RealDll", L"", c.realDll, MAX_PATH);
 
     if (c.mode < 0 || c.mode > 2)
@@ -326,7 +334,7 @@ static void LogConfig(const char *why)
     HotkeyName(g_cfg.hkMode[0], full, sizeof(full));
     HotkeyName(g_cfg.hkMode[1], centre, sizeof(centre));
     HotkeyName(g_cfg.hkMode[2], off, sizeof(off));
-    Log("[config] %s: shortcuts: cycle %s, centre-only %s, full NR %s, NR off %s", why, cyc, centre, full, off);
+    Log("[config] %s: shortcuts: cycle %s, centre-only %s, full NR %s, NR off %s; on-screen text %.1f s", why, cyc, centre, full, off, g_cfg.osdSeconds);
     if (g_hotkeyProblems[0])
         Log("WARNING: couldn't read these shortcuts, kept the defaults:%s (write them like Ctrl+Shift+N, Alt+F9, F10, Num1)", g_hotkeyProblems);
 }
@@ -551,6 +559,16 @@ static bool ForegroundIsUs()
     return pid == GetCurrentProcessId();
 }
 
+// Small text on the centre screen for OsdSeconds after a shortcut switch (osd.h:
+// click-through window, created on first use, hidden otherwise).
+static void ShowModeOsd(int m)
+{
+    if (g_cfg.osdSeconds <= 0.0)
+        return;
+    const wchar_t *t = m == 1 ? L"NR: centre only" : (m == 0 ? L"NR: full (all screens)" : L"NR: off");
+    osd::OsdShow(t, GetForegroundWindow(), (UINT)(g_cfg.osdSeconds * 1000.0));
+}
+
 static void PollRuntime()
 {
     LARGE_INTEGER now;
@@ -573,12 +591,14 @@ static void PollRuntime()
         int next = m == 1 ? 0 : (m == 0 ? 2 : 1);
         g_mode = next;
         Log("[hotkey] mode %d -> %d: %s", m, next, ModeName(next));
+        ShowModeOsd(next);
     }
     for (int i = 0; i < 3; ++i)
         if (HotkeyPressed(g_cfg.hkMode[i], g_modeKeyWasDown[i]) && ForegroundIsUs() && g_mode != i)
         {
             Log("[hotkey] mode %d -> %d: %s", (int)g_mode, i, ModeName(i));
             g_mode = i;
+            ShowModeOsd(i);
         }
 }
 

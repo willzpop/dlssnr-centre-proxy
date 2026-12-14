@@ -73,6 +73,12 @@ DLSS Triple" CSP preset (otherwise applying the preset brings the proxy back).
   Write them like `Ctrl+Shift+N`, `Alt+F9`, `F10` or `Ctrl+Num1`. The log's
   `[config]` line shows what was read; a key it can't read is logged as a
   WARNING and keeps its default. Old `HotkeyVK=` settings still work.
+- After each shortcut switch a small text near the top of the centre screen says
+  which mode is on ("NR: centre only", "NR: full (all screens)", "NR: off") for
+  `OsdSeconds=` seconds (default 2; 0 = no text). It is a click-through window
+  that never takes focus, created on the first switch and hidden otherwise
+  (`src\osd.h`, shared with the EVO hook). If AC runs in exclusive fullscreen it
+  may not show; borderless always does.
 - `dlssnr_centre.ini` is re-read every second while AC runs.
 - The log is `<AC root>\dlssnr-centre\dlssnr_centre.log` (the previous run is
   kept as `dlssnr_centre.prev.log`). Every 5 s it writes a `[stats]` line with
