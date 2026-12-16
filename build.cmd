@@ -14,6 +14,6 @@ if not exist build mkdir build
 ml64 /nologo /c /Fobuild\stubs.obj src\stubs.asm || exit /b 1
 rc /nologo /fobuild\version.res src\version.rc || exit /b 1
 cl /nologo /c /O2 /MT /GS /W4 /wd4100 /std:c++17 /EHsc /DUNICODE /D_UNICODE /Fobuild\proxy.obj src\proxy.cpp || exit /b 1
-link /nologo /DLL /MACHINE:X64 /OUT:build\nvngx_dlssnr.dll /DEF:src\exports.def /PDB:build\nvngx_dlssnr.pdb /DEBUG:FULL /OPT:REF /OPT:ICF ^
+link /nologo /DLL /MACHINE:X64 /OUT:build\nvngx_dlssnr.dll /DEF:src\exports.def /PDB:build\nvngx_dlssnr.pdb /PDBALTPATH:%%_PDB%% /DEBUG:FULL /OPT:REF /OPT:ICF ^
      build\proxy.obj build\stubs.obj build\version.res kernel32.lib user32.lib gdi32.lib || exit /b 1
 echo Built %CD%\build\nvngx_dlssnr.dll

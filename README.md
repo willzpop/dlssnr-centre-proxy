@@ -38,7 +38,10 @@ same session, switched with the hotkey):
 
 ## Install (AC must be closed)
 
-1. Put `build\nvngx_dlssnr.dll` and `dlssnr_centre.ini` in `<AC root>\dlssnr-centre\`.
+1. Put `build\nvngx_dlssnr.dll` and `dlssnr_centre.ini` in `<AC root>\dlssnr-centre\`,
+   or unzip the [latest release](https://github.com/willzpop/dlssnr-centre-proxy/releases/latest)
+   into `<AC root>`. Don't put this DLL in the AC root itself: NVIDIA's file of the same
+   name lives there.
 2. In `Documents\Assetto Corsa\cfg\extension\graphics_adjustments.ini`, `[NEURAL_RENDERING]`:
    `DLSS_NR_DLL=dlssnr-centre/nvngx_dlssnr.dll`
    (`[DLSS_TWEAKS] DLSS_ALLOW_UNSIGNED=1` must stay on.)
